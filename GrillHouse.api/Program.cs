@@ -64,6 +64,10 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<MenuService>();
 
+builder.Services.AddScoped<BasketService>();
+
+builder.Services.AddScoped<OrderService>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
