@@ -1,9 +1,11 @@
 using GrillHouse.Api.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace GrillHouse.Api.Data;
 
-public class GrillHouseDbContext(DbContextOptions<GrillHouseDbContext> options) : DbContext(options)
+public class GrillHouseDbContext(DbContextOptions<GrillHouseDbContext> options)
+    : IdentityDbContext<AppUser>(options)
 {
     public DbSet<MenuCategory> Categories => Set<MenuCategory>();
     public DbSet<Dish> Dishes => Set<Dish>();

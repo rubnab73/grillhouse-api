@@ -1,10 +1,38 @@
 using GrillHouse.Api.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace GrillHouse.Api.Data;
 
 public static class MenuSeeder
 {
+
+        public static async Task SeedRolesAndAdminAsync(
+        RoleManager<IdentityRole> roleManager,
+        UserManager<AppUser> userManager)
+    {
+        foreach (var role in new[] { "Admin", "Customer" })
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+                await roleManager.CreateAsync(new IdentityRole(role));
+        }
+
+        const string adminEmail = "chef@grillhouse.local";
+        if (await userManager.FindByEmailAsync(adminEmail) is null)
+        {
+            var admin = new AppUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                FullName = "Head Grillmaster",
+                EmailConfirmed = true
+            };
+
+            var created = await userManager.CreateAsync(admin, "GrillAdmin@123");
+            if (created.Succeeded)
+                await userManager.AddToRoleAsync(admin, "Admin");
+        }
+    }
     public static async Task SeedMenuAsync(GrillHouseDbContext db)
     {
         await db.Database.MigrateAsync();
