@@ -1,6 +1,79 @@
-@GrillHouse.api_HostAddress = http://localhost:5288
+@host = http://localhost:5000
 
-GET {{GrillHouse.api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. Health Check
+GET {{host}}/health
 
-###
+### 2. List Categories (Sorted by DisplayOrder)
+GET {{host}}/api/categories
+
+### 3. Browse Menu (Filter by Spice & Sort by Price)
+GET {{host}}/api/dishes?spice=Hot&sortBy=price_asc&availableOnly=true
+
+### 4. Register Customer
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Alex Mercer",
+  "email": "alex@grillhouse.local",
+  "password": "Steak@1234"
+}
+
+### 5. Login Customer
+# @name customerLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alex@grillhouse.local",
+  "password": "Steak@1234"
+}
+
+### 6. Get Current User Profile
+@customerToken = {{customerLogin.response.body.$.token}}
+GET {{host}}/api/auth/me
+Authorization: Bearer {{customerToken}}
+
+### 7. Add Ribeye to Basket
+POST {{host}}/api/basket/items
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "dishId": 1,
+  "quantity": 2,
+  "notes": "Medium-rare, extra herb butter"
+}
+
+### 8. Checkout (Atomic Transaction)
+POST {{host}}/api/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "deliveryAddress": "742 Evergreen Terrace, Apt 2B"
+}
+
+### 9. Login as Admin
+# @name adminLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "chef@grillhouse.local",
+  "password": "GrillAdmin@123"
+}
+
+### 10. Admin: View Pending Orders
+@adminToken = {{adminLogin.response.body.$.token}}
+GET {{host}}/api/admin/orders?stage=Pending
+Authorization: Bearer {{adminToken}}
+
+### 11. Admin: Advance Order #1 to Grilling
+PATCH {{host}}/api/admin/orders/1/stage
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "stage": "Grilling"
+}
